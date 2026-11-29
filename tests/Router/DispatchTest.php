@@ -103,6 +103,24 @@ final class ContractAuthorizedAction
     }
 }
 
+final class ContractUploadRequest extends Request
+{
+    public function rules()
+    {
+        return [
+            'upload' => ['required', 'array'],
+        ];
+    }
+}
+
+final class ContractUploadAction
+{
+    public function run(ContractUploadRequest $request)
+    {
+        return 'uploaded';
+    }
+}
+
 /**
  * @internal
  *
@@ -168,6 +186,21 @@ final class DispatchTest extends TestCase
         assertTest(!ContractAuthorizationProtectedAction::$executed, 'protected action executed after authorization failure');
         assertTest(!ContractSideEffectDependency::$constructed, 'dependency constructed after authorization failure');
         assertSameValue('Custom authorization failure', Response::getMessage(), 'custom authorization message was lost');
+    }
+
+    public function testRouteDispatchValidatesUploadedFilesAgainstRequestRules(): void
+    {
+        $_FILES['upload'] = [
+            'name'     => 'contacts.csv',
+            'type'     => 'text/csv',
+            'tmp_name' => '/tmp/php-upload',
+            'error'    => 0,
+            'size'     => 42,
+        ];
+        new Router('static', 'contract-test', null);
+        $route = (new RouteBase())->post('upload', [ContractUploadAction::class, 'run']);
+
+        assertSameValue('uploaded', $route->handleRequest(), 'uploaded file was not visible to the request rules');
     }
 
     public function testRouteDispatchFailedValidationPreventsActionExecution(): void

@@ -449,8 +449,9 @@ final class RouteRegister
                 $attributes = $this->_request->attributes();
             }
 
+            // Uploads are validated like body fields, matching Request::validate().
             $validation = $this->_request->make(
-                $this->_request->all(),
+                array_merge($this->_request->all(), $this->_request->files()),
                 $this->_request->rules(),
                 $messages,
                 $attributes
